@@ -164,7 +164,7 @@ if (document.querySelector('#loginForm')) {
   (() => {
     const $ = (selector, root = document) => root.querySelector(selector), $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
     const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    let services, stops = [], portfolio = [], directions = [], toastTimer, currentKind = 'portfolio';
+    let services, currentUser = null, stops = [], portfolio = [], directions = [], toastTimer, currentKind = 'portfolio';
     const showToast = message => { const el = $('#toast'); el.textContent = message; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 3200); };
     const errorText = error => error?.code === 'permission-denied' ? 'Firebase Rules запретили действие. Проверьте UID в правилах.' : error?.message || 'Не удалось выполнить действие.';
     const dbApi = () => services.firestoreSdk;
@@ -177,8 +177,11 @@ if (document.querySelector('#loginForm')) {
       button.disabled = true;
       message.textContent = '';
       try {
-        if (!window.firebase?.apps?.length) throw new Error('Firebase не инициализирован. Проверьте подключение SDK и firebase-config.js.');
-        await window.firebase.auth().signInWithEmailAndPassword($('#email').value.trim(), $('#password').value);
+        if (!window.firebase?.apps?.length) throw new Error('Firebase не инициализирован. Проверьте загрузку Firebase SDK и firebase-config.js.');
+        const auth = window.firebase.auth();
+        const email = $('#email').value.trim();
+        const password = $('#password').value;
+        await auth.signInWithEmailAndPassword(email, password);
       } catch (error) {
         message.textContent = error?.message || String(error);
       } finally {
@@ -186,7 +189,20 @@ if (document.querySelector('#loginForm')) {
       }
     });
     $('#logoutButton').addEventListener('click', () => window.firebase.auth().signOut());
-    function gate(user) { if (!user) { $('#loginScreen').classList.remove('hidden'); $('#adminApp').classList.add('hidden'); stops.forEach(stop => stop()); stops = []; return; } $('#loginScreen').classList.add('hidden'); $('#adminApp').classList.remove('hidden'); $('#userEmail').textContent = user.email || ''; startListeners(); }
+    function gate(user) {
+      currentUser = user || null;
+      if (!currentUser) {
+        $('#loginScreen').classList.remove('hidden');
+        $('#adminApp').classList.add('hidden');
+        stops.forEach(stop => stop());
+        stops = [];
+        return;
+      }
+      $('#loginScreen').classList.add('hidden');
+      $('#adminApp').classList.remove('hidden');
+      $('#userEmail').textContent = currentUser.email || '';
+      if (services) startListeners();
+    }
     function startListeners() {
       if (stops.length) return; const f = dbApi();
       const renderDoc = (path, id, callback) => stops.push(f.onSnapshot(f.doc(services.db, path, id), snap => callback(snap.exists() ? snap.data() : {}), error => showToast(errorText(error))));
@@ -224,7 +240,7 @@ if (document.querySelector('#loginForm')) {
     function canvasToCompactJpeg(source) { const maxBytes = 110 * 1024; let width = source.width, height = source.height; for (let attempt = 0; attempt < 16; attempt++) { const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(width)); canvas.height = Math.max(1, Math.round(height)); const context = canvas.getContext('2d', { alpha: false }); context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); context.drawImage(source, 0, 0, canvas.width, canvas.height); const jpeg = canvas.toDataURL('image/jpeg', .78); if ((jpeg.length - jpeg.indexOf(',') - 1) * .75 <= maxBytes) return jpeg; if (Math.max(width, height) <= 80) break; const factor = Math.min(.82, Math.sqrt(maxBytes / ((jpeg.length - jpeg.indexOf(',') - 1) * .75)) * .9); width *= factor; height *= factor; } throw new Error('Не удалось сжать изображение до безопасного размера для Firestore.'); }
     function applyCroppedImage(jpeg) { if (cropDestination === 'homepage') $('#homepageImageUrl').value = jpeg; else if (cropDestination === 'video') $('#videoImageUrl').value = jpeg; else if (cropDestination === 'cover') itemForm.elements.coverImage.value = jpeg; else if (cropDestination === 'gallery') { const existing = itemForm.elements.gallery.value.trim(); itemForm.elements.gallery.value = [existing, jpeg].filter(Boolean).join('\n'); renderEditorPreview(); } }
     applyCropButton.addEventListener('click', () => { if (!activeCropper) return; applyCropButton.disabled = true; try { const cropped = activeCropper.getCroppedCanvas({ maxWidth: 1000, maxHeight: 1000, imageSmoothingEnabled: true, imageSmoothingQuality: 'high' }); if (!cropped) throw new Error('Не удалось получить область обрезки.'); const jpeg = canvasToCompactJpeg(cropped); applyCroppedImage(jpeg); if (cropDestination === 'cover') renderEditorPreview(); showToast('Обрезанное фото готово к сохранению.'); closeCropper(); openNextCrop(); } catch (error) { applyCropButton.disabled = false; showToast(errorText(error)); } });
-    $('#cancelCrop,#cancelCropButton').forEach(button => button.addEventListener('click', () => { cropQueue = []; closeCropper(); })); cropBackdrop.addEventListener('click', event => { if (event.target === cropBackdrop) { cropQueue = []; closeCropper(); } });
+    $$('#cancelCrop,#cancelCropButton').forEach(button => button.addEventListener('click', () => { cropQueue = []; closeCropper(); })); cropBackdrop.addEventListener('click', event => { if (event.target === cropBackdrop) { cropQueue = []; closeCropper(); } });
     $('#heroUpload').addEventListener('change', event => { if (event.target.files?.length) startCrop(event.target.files, 'homepage'); event.target.value = ''; }); $('#videoImageUpload').addEventListener('change', event => { if (event.target.files?.length) startCrop(event.target.files, 'video'); event.target.value = ''; }); $('#coverUpload').addEventListener('change', event => { if (event.target.files?.length) startCrop(event.target.files, 'cover'); event.target.value = ''; }); $('#galleryUpload').addEventListener('change', event => { if (event.target.files?.length) startCrop([...event.target.files].slice(0, 5), 'gallery'); event.target.value = ''; });
 
     // ===== Админка: главная, контакты, дизайн и настройки =====
@@ -252,6 +268,19 @@ if (document.querySelector('#loginForm')) {
     $('#pasteVideo').addEventListener('click', async () => { try { const text = (await navigator.clipboard.readText()).trim(); if (!/^https?:\/\//i.test(text)) throw new Error('Ссылка не распознана'); const match = text.match(/[?&]id=([\w-]+)/); $('#videoForm').elements.videoUrl.value = /videy\.co/i.test(text) && match ? `https://cdn.videy.co/${match[1]}.mp4` : text; showToast('Ссылка вставлена; сохраните видео.'); } catch { showToast('Скопируйте Share-ссылку и вставьте её в поле ссылки на видео.'); $('#videoForm').elements.videoUrl.focus(); } });
     $$('[data-focus-field]').forEach(button => button.addEventListener('click', () => { const field = document.getElementById(button.dataset.focusField); field?.focus(); field?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
     $('#homepageImageUrl').addEventListener('input', () => {});
-    (async () => { try { services = await firebaseServices(); window.firebase.auth().onAuthStateChanged(gate); $('#connectionStatus').textContent = 'Firebase доступен.'; } catch (error) { $('#connectionStatus').textContent = error?.message || errorText(error); $('#loginMessage').textContent = error?.message || errorText(error); } })();
+         (async () => {
+       try {
+         if (!window.firebase?.apps?.length) throw new Error('Firebase не инициализирован. Проверьте загрузку SDK и firebase-config.js.');
+         window.firebase.auth().onAuthStateChanged(gate, error => {
+           $('#loginMessage').textContent = error?.message || String(error);
+         });
+         services = await firebaseServices();
+         if (currentUser) startListeners();
+         $('#connectionStatus').textContent = 'Firebase доступен.';
+       } catch (error) {
+         $('#connectionStatus').textContent = error?.message || errorText(error);
+         $('#loginMessage').textContent = error?.message || errorText(error);
+       }
+     })();
   })();
 }
