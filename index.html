@@ -16,27 +16,35 @@
   <header class="site-header" id="top">
     <div class="header-inner">
       <a class="brand" href="#top" aria-label="VERHOVTSEVA — на главную">
-        <span class="brand-name" data-brand></span>
-        <span class="brand-caption" data-brand-caption></span>
+        <span class="brand-name" data-brand>VERHOVTSEVA</span>
+        <span class="brand-caption" data-brand-caption>АТЕЛЬЕ СЦЕНИЧЕСКИХ КОСТЮМОВ</span>
       </a>
       <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav"><span></span><span></span></button>
-      <nav class="site-nav" id="site-nav" aria-label="Основная навигация"></nav>
+      <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
+        <a class="nav-link is-active" href="#top">Главная</a>
+        <a class="nav-link" href="#work">Направления</a>
+        <a class="nav-link" href="#portfolio">Портфолио</a>
+        <a class="nav-link" href="#contacts">Контакты</a>
+      </nav>
     </div>
   </header>
 
   <main id="page-content">
     <section class="hero section-shell" id="hero" aria-labelledby="hero-title">
       <div class="hero-copy reveal">
-        <p class="eyebrow" data-hero-eyebrow></p>
-        <h1 id="hero-title" data-hero-title></h1>
+        <p class="eyebrow" data-hero-eyebrow>Образы, созданные для сцены</p>
+        <h1 id="hero-title" data-hero-title>Костюмы,<br>в которых рождается<br>искусство движения</h1>
         <div class="ornament" aria-hidden="true"><span></span><i>✦</i><span></span></div>
-        <p class="hero-description" data-hero-description></p>
-        <div class="hero-actions" data-hero-actions></div>
-        <span class="hero-note" data-hero-note></span>
+        <p class="hero-description" data-hero-description>Индивидуальный пошив костюмов для художественной гимнастики, чир-спорта и фигурного катания.</p>
+        <div class="hero-actions" data-hero-actions>
+          <a class="button button-primary" href="#portfolio">Смотреть работы</a>
+          <a class="button button-quiet" href="#contacts">Написать мастеру <span aria-hidden="true">↗</span></a>
+        </div>
+        <span class="hero-note" data-hero-note>Созданы вручную · С любовью к деталям</span>
       </div>
       <div class="hero-visual reveal">
         <div class="hero-photo-wrap"><img class="hero-photo" data-hero-image alt="Гимнастка в сценическом костюме с лентой" fetchpriority="high"></div>
-        <span class="hero-side-note" data-hero-side></span>
+        <span class="hero-side-note" data-hero-side>Движение — тоже искусство</span>
         <svg class="hero-sparkle" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0c3 31 19 47 50 50-31 3-47 19-50 50C47 69 31 53 0 50 31 47 47 31 50 0Z"/></svg>
       </div>
     </section>
@@ -44,16 +52,20 @@
     <section class="work-section section-shell" id="work" aria-label="Направления и портфолио">
       <div class="directions-column">
         <div class="section-heading reveal">
-          <p class="eyebrow" data-directions-eyebrow></p>
-          <h2 data-directions-title></h2>
-          <p class="section-intro" data-directions-intro></p>
+          <p class="eyebrow" data-directions-eyebrow>Индивидуальный подход</p>
+          <h2 data-directions-title>Направления работы</h2>
+          <p class="section-intro" data-directions-intro>Каждый костюм создаётся с учётом особенностей вида спорта и индивидуального образа.</p>
         </div>
         <div class="direction-list" data-directions></div>
       </div>
       <div class="portfolio-column" id="portfolio">
         <div class="portfolio-heading reveal">
-          <div><p class="eyebrow" data-portfolio-eyebrow></p><h2 data-portfolio-title></h2></div>
-          <a class="text-link" data-portfolio-link href="#portfolio"></a>
+          <div><p class="eyebrow" data-portfolio-eyebrow>Избранные образы</p><h2 data-portfolio-title>Портфолио</h2></div>
+          <a class="text-link" data-portfolio-link href="#portfolio">Все работы →</a>
+        </div>
+        <div class="portfolio-filter-wrap">
+          <label for="portfolioCategoryFilter">Показать работы</label>
+          <select id="portfolioCategoryFilter" aria-label="Фильтр портфолио по направлению"><option value="">Все направления</option></select>
         </div>
         <div class="portfolio-grid" data-portfolio></div>
       </div>
@@ -61,16 +73,16 @@
 
     <section class="closing-section section-shell" id="process-contact">
       <div class="process-block">
-        <div class="section-heading reveal"><p class="eyebrow" data-process-eyebrow></p><h2 data-process-title></h2></div>
+        <div class="section-heading reveal"><p class="eyebrow" data-process-eyebrow>Путь каждого образа</p><h2 data-process-title>От идеи до готового образа</h2></div>
         <div class="steps-list" data-steps></div>
       </div>
       <aside class="contact-card reveal" id="contacts">
         <div class="contact-copy">
-          <p class="eyebrow" data-contact-eyebrow></p>
-          <h2 data-contact-title></h2>
-          <p class="contact-name" data-contact-name></p>
-          <a class="contact-email" data-contact-email></a>
-          <a class="button button-light" data-contact-button></a>
+          <p class="eyebrow" data-contact-eyebrow>Ваш выход на сцену</p>
+          <h2 data-contact-title>Создадим ваш<br>неповторимый образ!</h2>
+          <p class="contact-name" data-contact-name>Верховцева Елена Андреевна</p>
+          <a class="contact-email" data-contact-email href="mailto:eaverhovtzeva@gmail.com">eaverhovtzeva@gmail.com</a>
+          <a class="button button-light" data-contact-button href="mailto:eaverhovtzeva@gmail.com">Написать мастеру</a>
         </div>
         <svg class="contact-art" viewBox="0 0 220 360" aria-hidden="true"><path d="M15 160c48-60 90 58 145-8 18-22 26-43 45-62M8 212c47-43 72 46 125 15 33-19 52-65 79-79M22 270c39-34 69 28 105 4 25-16 49-56 79-72" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M32 78c30-24 63-24 91 1" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 7"/></svg>
         <span class="contact-star" aria-hidden="true">✧</span>
@@ -80,15 +92,87 @@
 
   <footer class="site-footer">
     <div class="footer-inner section-shell">
-      <a class="footer-brand" href="#top" data-footer-brand></a>
+      <a class="footer-brand" href="#top" data-footer-brand>VERHOVTSEVA</a>
       <span class="footer-divider" aria-hidden="true"></span>
-      <span class="footer-caption" data-footer-caption></span>
+      <span class="footer-caption" data-footer-caption>Авторские сценические костюмы</span>
+      <nav class="footer-socials" id="footerSocials" aria-label="Социальные сети"></nav>
+      <div class="footer-documents" aria-label="Документы">
+        <button type="button" data-document="privacyDialog">Политика конфиденциальности</button>
+        <button type="button" data-document="termsDialog">Информация о сайте</button>
+      </div>
       <span class="footer-ornament" aria-hidden="true"><span></span>✦<span></span></span>
       <a class="back-top" href="#top" aria-label="Наверх">↑</a>
     </div>
   </footer>
 
-  <dialog class="image-dialog" aria-label="Просмотр работы"><button class="dialog-close" type="button" aria-label="Закрыть">×</button><img class="dialog-image" alt=""><p class="dialog-caption"></p></dialog>
-    <script type="module" src="script.js"></script>
+  <dialog class="document-dialog" id="privacyDialog" aria-labelledby="privacyTitle">
+    <button class="dialog-close" type="button" aria-label="Закрыть">×</button>
+    <h2 id="privacyTitle">Конфиденциальность</h2>
+    <p>Для вопросов о персональных данных и их обработке свяжитесь с мастером по контактам, указанным на сайте.</p>
+  </dialog>
+  <dialog class="document-dialog" id="termsDialog" aria-labelledby="termsTitle">
+    <button class="dialog-close" type="button" aria-label="Закрыть">×</button>
+    <h2 id="termsTitle">Информация об ателье</h2>
+    <p>Условия пошива, стоимость и сроки обсуждаются индивидуально. Напишите мастеру, чтобы уточнить детали заказа.</p>
+  </dialog>
+
+  <dialog class="image-dialog" aria-label="Просмотр работы">
+    <div class="product-dialog-shell">
+      <button class="dialog-close" type="button" aria-label="Закрыть">×</button>
+      <div class="product-dialog-media">
+        <div class="gallery-stage">
+          <img class="dialog-image" alt="">
+          <video class="product-dialog-video" controls playsinline preload="metadata" hidden></video>
+          <button class="gallery-control prev" type="button" aria-label="Предыдущее фото">‹</button>
+          <button class="gallery-control next" type="button" aria-label="Следующее фото">›</button>
+        </div>
+        <div class="gallery-thumbnails" aria-label="Фотографии и видео работы"></div>
+      </div>
+      <section class="product-dialog-info">
+        <p class="product-dialog-category"></p>
+        <h2 class="product-dialog-title"></h2>
+        <div class="product-dialog-description"><h3>Описание</h3><p></p></div>
+        <div class="product-dialog-details"></div>
+        <a class="product-dialog-contact" href="#contacts">Заказать похожий образ</a>
+      </section>
+    </div>
+  </dialog>
+
+  <script type="module" src="script.js"></script>
+  <script>
+    (() => {
+      const filter = document.getElementById('portfolioCategoryFilter');
+      const gallery = document.querySelector('[data-portfolio]');
+      const socials = document.getElementById('footerSocials');
+      const contactSocials = document.getElementById('contactSocials');
+      const selectedCategory = () => filter.value;
+      function updateFilterOptions() {
+        const categories = [...new Set([...gallery.querySelectorAll('.portfolio-info > span:first-child')].map(node => node.textContent.trim()).filter(Boolean))];
+        const current = selectedCategory();
+        filter.replaceChildren(new Option('Все направления', ''));
+        categories.forEach(category => filter.add(new Option(category, category)));
+        filter.value = categories.includes(current) ? current : '';
+        applyFilter();
+      }
+      function applyFilter() {
+        const category = selectedCategory();
+        gallery.querySelectorAll('.portfolio-card').forEach(card => {
+          const label = card.querySelector('.portfolio-info > span:first-child')?.textContent.trim() || '';
+          card.hidden = Boolean(category && category !== label);
+        });
+      }
+      filter.addEventListener('change', applyFilter);
+      new MutationObserver(updateFilterOptions).observe(gallery, { childList: true, subtree: true, characterData: true });
+      function copySocials() {
+        const source = document.getElementById('contactSocials');
+        if (!source) return;
+        socials.replaceChildren(...[...source.querySelectorAll('a')].map(link => link.cloneNode(true)));
+      }
+      new MutationObserver(copySocials).observe(document.querySelector('.contact-copy'), { childList: true, subtree: true });
+      document.querySelectorAll('[data-document]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.document)?.showModal()));
+      document.querySelectorAll('.document-dialog .dialog-close').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+      document.querySelectorAll('.document-dialog').forEach(dialog => dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); }));
+    })();
+  </script>
 </body>
 </html>
