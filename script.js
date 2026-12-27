@@ -106,7 +106,7 @@ if (document.querySelector('#page-content')) {
     }
     function renderDirections() {
       const d = data.directions || base.directions; text('[data-directions-eyebrow]', d.eyebrow); text('[data-directions-title]', d.title); text('[data-directions-intro]', d.description);
-      const root = $('[data-directions]'); root.replaceChildren(); (d.items || []).filter(x => x.visible !== false).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)).forEach((item, i) => { const card = make('a', `direction-card direction-${i + 1}`); card.href = '#portfolio'; if (item.id) card.id = item.id; const img = make('img'); image(img, item.image || item.coverImage, item.position, item.title); card.append(img, make('span', 'card-shade'), make('span', 'direction-title', item.title)); card.lastElementChild.append(make('span', '', '↗')); root.append(card); });
+      const root = $('[data-directions]'); root.replaceChildren(); (d.items || []).filter(x => x.visible !== false).sort((a, b) => (a.order ?? a.sortOrder ?? 0) - (b.order ?? b.sortOrder ?? 0)).forEach((item, i) => { const card = make('a', `direction-card direction-${i + 1}`); card.href = '#portfolio'; if (item.id) card.id = item.id; const img = make('img'); image(img, item.image || item.coverImage, item.position, item.title); card.append(img, make('span', 'card-shade'), make('span', 'direction-title', item.title)); card.lastElementChild.append(make('span', '', '↗')); root.append(card); });
     }
     function portfolioItems() { return (data.portfolio?.items || []).filter(x => x.published !== false && x.featured !== false).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)); }
     function renderPortfolio() {
@@ -211,7 +211,11 @@ if (document.querySelector('#page-content')) {
     render();
     watchPublicSite(remote => {
       if (remote.homepage) { data.hero = { ...data.hero, ...(remote.homepage.hero || remote.homepage) }; if (remote.homepage.sectionSettings) data.sectionSettings = remote.homepage.sectionSettings; }
-      if (remote.ready?.directions) data.directions = { ...data.directions, items: remote.directions.map(x => ({ ...x, image: x.coverImage || x.image })) };
+      if (remote.ready?.directions) {
+        const orderedDirections = [...remote.directions].sort((a, b) => (a.order ?? a.sortOrder ?? 0) - (b.order ?? b.sortOrder ?? 0));
+        data.directions = { ...data.directions, items: orderedDirections.map(x => ({ ...x, image: x.coverImage || x.image })) };
+        window.dispatchEvent(new CustomEvent('public-directions-updated', { detail: orderedDirections }));
+      }
       if (remote.ready?.portfolio) data.portfolio = { ...data.portfolio, items: remote.portfolio.filter(x => x.featured !== false).map(x => ({ ...x, image: x.coverImage || x.image })) };
       if (remote.contacts) data.contact = { ...data.contact, ...remote.contacts };
       if (remote.design) data.theme = { ...data.theme, colors: { ...data.theme.colors, ...remote.design.colors }, fonts: { display: remote.design.displayFont || data.theme.fonts.display, body: remote.design.bodyFont || data.theme.fonts.body }, radius: { card: remote.design.cardRadius || data.theme.radius.card, button: data.theme.radius.button } };
