@@ -4,7 +4,7 @@
  */
 
 // ===== Firebase: единая инициализация и общие службы =====
-const FIREBASE_CONFIG = {
+const FIREBASE_CONFIG = window.FIREBASE_CONFIG || {
   apiKey: 'AIzaSyB4NnyHcJUWDkCIzY2Rl2VrT7xuJw2zkaw',
   authDomain: 'verhovtseva-171f7.firebaseapp.com',
   projectId: 'verhovtseva-171f7',
@@ -171,8 +171,21 @@ if (document.querySelector('#loginForm')) {
     const saveDoc = async (collection, id, data) => { const f = dbApi(); await f.setDoc(f.doc(services.db, collection, id), { ...data, updatedAt: f.serverTimestamp() }, { merge: true }); };
     function switchPanel(name) { $$('.tab').forEach(button => button.classList.toggle('active', button.dataset.panel === name)); $$('.panel').forEach(panel => panel.classList.toggle('active', panel.id === `panel-${name}`)); }
     $$('.tab').forEach(button => button.addEventListener('click', () => switchPanel(button.dataset.panel)));
-    $('#loginForm').addEventListener('submit', async event => { event.preventDefault(); const button = $('#loginButton'); button.disabled = true; $('#loginMessage').textContent = ''; try { if (!services) services = await firebaseServices(); await services.authSdk.signInWithEmailAndPassword(services.auth, $('#email').value.trim(), $('#password').value); } catch (error) { $('#loginMessage').textContent = errorText(error); } finally { button.disabled = false; } });
-    $('#logoutButton').addEventListener('click', () => services.authSdk.signOut(services.auth));
+    $('#loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = $('#loginButton'), message = $('#loginMessage');
+      button.disabled = true;
+      message.textContent = '';
+      try {
+        if (!window.firebase?.apps?.length) throw new Error('Firebase не инициализирован. Проверьте подключение SDK и firebase-config.js.');
+        await window.firebase.auth().signInWithEmailAndPassword($('#email').value.trim(), $('#password').value);
+      } catch (error) {
+        message.textContent = error?.message || String(error);
+      } finally {
+        button.disabled = false;
+      }
+    });
+    $('#logoutButton').addEventListener('click', () => window.firebase.auth().signOut());
     function gate(user) { if (!user) { $('#loginScreen').classList.remove('hidden'); $('#adminApp').classList.add('hidden'); stops.forEach(stop => stop()); stops = []; return; } $('#loginScreen').classList.add('hidden'); $('#adminApp').classList.remove('hidden'); $('#userEmail').textContent = user.email || ''; startListeners(); }
     function startListeners() {
       if (stops.length) return; const f = dbApi();
@@ -239,6 +252,6 @@ if (document.querySelector('#loginForm')) {
     $('#pasteVideo').addEventListener('click', async () => { try { const text = (await navigator.clipboard.readText()).trim(); if (!/^https?:\/\//i.test(text)) throw new Error('Ссылка не распознана'); const match = text.match(/[?&]id=([\w-]+)/); $('#videoForm').elements.videoUrl.value = /videy\.co/i.test(text) && match ? `https://cdn.videy.co/${match[1]}.mp4` : text; showToast('Ссылка вставлена; сохраните видео.'); } catch { showToast('Скопируйте Share-ссылку и вставьте её в поле ссылки на видео.'); $('#videoForm').elements.videoUrl.focus(); } });
     $$('[data-focus-field]').forEach(button => button.addEventListener('click', () => { const field = document.getElementById(button.dataset.focusField); field?.focus(); field?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
     $('#homepageImageUrl').addEventListener('input', () => {});
-    (async () => { try { services = await firebaseServices(); services.authSdk.onAuthStateChanged(services.auth, gate); $('#connectionStatus').textContent = 'Firebase доступен.'; } catch (error) { $('#connectionStatus').textContent = errorText(error); $('#loginMessage').textContent = errorText(error); } })();
+    (async () => { try { services = await firebaseServices(); window.firebase.auth().onAuthStateChanged(gate); $('#connectionStatus').textContent = 'Firebase доступен.'; } catch (error) { $('#connectionStatus').textContent = error?.message || errorText(error); $('#loginMessage').textContent = error?.message || errorText(error); } })();
   })();
 }
