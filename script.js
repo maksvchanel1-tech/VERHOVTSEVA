@@ -112,7 +112,7 @@ if (document.querySelector('#page-content')) {
     function renderPortfolio() {
       const p = data.portfolio || base.portfolio; text('[data-portfolio-eyebrow]', p.eyebrow); text('[data-portfolio-title]', p.title);
       const link = $('[data-portfolio-link]'); link.textContent = `${p.linkLabel || 'Все работы'} →`; link.href = '#portfolio';
-      const root = $('[data-portfolio]'); root.replaceChildren(); portfolioItems().forEach((item, i) => { const card = make('button', `portfolio-card portfolio-${i + 1}`); card.type = 'button'; card.dataset.galleryIndex = String(i); card.setAttribute('aria-label', `Открыть работу ${item.title || ''}`); const img = make('img'); image(img, item.coverImage || item.image, item.position, item.title || 'Сценический костюм'); img.loading = 'lazy'; const info = make('span', 'portfolio-info'); info.append(make('span', '', item.category || ''), make('strong', '', item.title || '')); card.append(img, info, make('span', 'portfolio-open', '↗')); if (item.videoUrl) card.append(make('span', 'portfolio-video-badge', '▶ Видео')); root.append(card); });
+      const root = $('[data-portfolio]'); root.replaceChildren(); portfolioItems().forEach((item, i) => { const card = make('button', `portfolio-card portfolio-${i + 1}`); card.type = 'button'; card.dataset.galleryIndex = String(i); card.setAttribute('aria-label', `Открыть работу ${item.title || ''}`); const img = make('img'); const cover = item.mainImage || item.coverUrl || item.imageUrl || item.coverImage || item.image || item.images?.[0]; image(img, cover, item.position, item.title || 'Сценический костюм'); img.loading = 'lazy'; const info = make('span', 'portfolio-info'); info.append(make('span', '', item.category || ''), make('strong', '', item.title || '')); card.append(img, info, make('span', 'portfolio-open', '↗')); if (item.videoUrl) card.append(make('span', 'portfolio-video-badge', '▶ Видео')); root.append(card); });
       if (!portfolioItems().length) root.append(make('p', 'portfolio-empty', 'Портфолио скоро пополнится новыми образами.'));
     }
     function renderProcess() { const p = data.process || base.process; text('[data-process-eyebrow]', p.eyebrow); text('[data-process-title]', p.title); const root = $('[data-steps]'); root.replaceChildren(); (p.steps || []).forEach((step, i) => { const article = make('article', 'process-step'); article.append(make('span', 'step-icon', step.icon || '✦'), make('span', 'step-number', `0${i + 1}`), make('h3', '', step.title), make('p', '', step.description)); if (i < p.steps.length - 1) article.append(make('span', 'step-arrow', '⟶')); root.append(article); }); }
@@ -136,40 +136,75 @@ if (document.querySelector('#page-content')) {
     const menuToggle = $('.menu-toggle'), nav = $('#site-nav');
     menuToggle.addEventListener('click', () => { const open = menuToggle.getAttribute('aria-expanded') !== 'true'; menuToggle.setAttribute('aria-expanded', String(open)); menuToggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню'); nav.classList.toggle('is-open', open); document.body.classList.toggle('menu-open', open); });
     nav.addEventListener('click', e => { if (e.target.closest('a')) { nav.classList.remove('is-open'); menuToggle.setAttribute('aria-expanded', 'false'); document.body.classList.remove('menu-open'); } });
-    const imageDialog = $('.image-dialog'), dialogImage = $('.dialog-image'), dialogCaption = $('.dialog-caption'); let galleryIndex = 0, swipeStartX = null;
-    const galleryStage = make('div', 'gallery-stage'), prevGallery = make('button', 'gallery-control prev', '‹'), nextGallery = make('button', 'gallery-control next', '›'), productVideo = make('video', 'product-dialog-video');
-    prevGallery.type = nextGallery.type = 'button'; prevGallery.setAttribute('aria-label', 'Предыдущее фото'); nextGallery.setAttribute('aria-label', 'Следующее фото'); productVideo.controls = true; productVideo.playsInline = true; productVideo.preload = 'metadata'; productVideo.hidden = true;
-    imageDialog.insertBefore(galleryStage, dialogImage); galleryStage.append(dialogImage, productVideo, prevGallery, nextGallery);
+    const imageDialog = $('.image-dialog'), dialogImage = $('.dialog-image'), productVideo = $('.product-dialog-video');
+    const galleryStage = $('.gallery-stage', imageDialog), galleryThumbs = $('.gallery-thumbnails', imageDialog);
+    const prevGallery = $('.gallery-control.prev', imageDialog), nextGallery = $('.gallery-control.next', imageDialog);
+    const dialogTitle = $('.product-dialog-title', imageDialog), dialogCategory = $('.product-dialog-category', imageDialog);
+    const dialogDescription = $('.product-dialog-description > p', imageDialog), dialogDetails = $('.product-dialog-details', imageDialog);
+    const dialogContact = $('.product-dialog-contact', imageDialog);
+    let galleryIndex = 0, swipeStartX = null;
     function showGalleryImage(index) {
       if (!currentGallery.length) return;
       galleryIndex = (index + currentGallery.length) % currentGallery.length;
       const slide = currentGallery[galleryIndex];
       if (slide.type === 'video') {
-        dialogImage.hidden = true;
-        productVideo.hidden = false;
+        dialogImage.hidden = true; productVideo.hidden = false;
         if (productVideo.src !== slide.src) { productVideo.src = slide.src; productVideo.load(); }
       } else {
-        productVideo.pause();
-        productVideo.hidden = true;
-        dialogImage.src = slide.src;
-        dialogImage.hidden = false;
+        productVideo.pause(); productVideo.hidden = true; dialogImage.src = slide.src; dialogImage.hidden = false;
       }
       prevGallery.hidden = nextGallery.hidden = currentGallery.length < 2;
+      galleryThumbs.querySelectorAll('button').forEach((button, i) => button.classList.toggle('is-active', i === galleryIndex));
+    }
+    function renderGalleryThumbs() {
+      galleryThumbs.replaceChildren();
+      currentGallery.forEach((slide, index) => {
+        const button = make('button', `gallery-thumb${index === galleryIndex ? ' is-active' : ''}`);
+        button.type = 'button'; button.setAttribute('aria-label', slide.type === 'video' ? 'Показать видео' : `Показать фото ${index + 1}`);
+        if (slide.type === 'video') button.append(make('span', 'gallery-thumb-video', '▶ Видео'));
+        else { const thumb = make('img'); thumb.src = slide.src; thumb.alt = ''; button.append(thumb); }
+        button.addEventListener('click', () => showGalleryImage(index)); galleryThumbs.append(button);
+      });
+      galleryThumbs.hidden = currentGallery.length < 2;
     }
     prevGallery.addEventListener('click', () => showGalleryImage(galleryIndex - 1)); nextGallery.addEventListener('click', () => showGalleryImage(galleryIndex + 1));
     galleryStage.addEventListener('pointerdown', event => { if (event.target.closest('button')) return; swipeStartX = event.clientX; });
     galleryStage.addEventListener('pointerup', event => { if (swipeStartX === null) return; const delta = event.clientX - swipeStartX; swipeStartX = null; if (Math.abs(delta) > 55 && currentGallery.length > 1) showGalleryImage(galleryIndex + (delta < 0 ? 1 : -1)); });
     galleryStage.addEventListener('pointercancel', () => { swipeStartX = null; });
     document.addEventListener('keydown', e => { if (imageDialog.open && currentGallery.length > 1 && e.key === 'ArrowRight') showGalleryImage(galleryIndex + 1); if (imageDialog.open && currentGallery.length > 1 && e.key === 'ArrowLeft') showGalleryImage(galleryIndex - 1); });
+    const validMediaUrl = value => /^(https?:\/\/|data:image\/)/i.test(String(value || ''));
+    const directVideoUrl = value => {
+      const url = String(value || '').trim();
+      if (!/videy\.co/i.test(url)) return url;
+      try {
+        const parsed = new URL(url);
+        const id = parsed.searchParams.get('id') || parsed.pathname.match(/\/v\/([\w-]+)/i)?.[1];
+        return id ? `https://cdn.videy.co/${id}.mp4` : url;
+      } catch { return url; }
+    };
     $('[data-portfolio]').addEventListener('click', e => {
       const card = e.target.closest('[data-gallery-index]'); if (!card) return;
       const item = portfolioItems()[Number(card.dataset.galleryIndex)]; if (!item) return;
-      const photos = [item.coverImage || item.image, ...(item.gallery || [])].filter(url => /^https?:\/\//i.test(String(url || '')) || /^data:image\//i.test(String(url || ''))).map(src => ({ type: 'image', src }));
-      const videoUrl = String(item.videoUrl || '').trim();
+      const mainPhoto = item.mainImage || item.coverUrl || item.imageUrl || item.coverImage || item.image || item.images?.[0];
+      const extraPhotos = Array.isArray(item.gallery) ? item.gallery : (Array.isArray(item.images) ? item.images : []);
+      const photos = [mainPhoto, ...extraPhotos].filter(validMediaUrl).map(src => ({ type: 'image', src: String(src) }));
+      const videoUrl = directVideoUrl(item.videoUrl);
       currentGallery = [...(/^https?:\/\//i.test(videoUrl) ? [{ type: 'video', src: videoUrl }] : []), ...photos];
       if (!currentGallery.length) return;
-      dialogImage.alt = item.title || 'Портфолио'; dialogCaption.textContent = [item.title, item.category].filter(Boolean).join(' · ');
-      showGalleryImage(0); imageDialog.showModal();
+      dialogTitle.textContent = item.title || 'Сценический костюм';
+      dialogCategory.textContent = item.category || '';
+      dialogCategory.hidden = !item.category;
+      dialogDescription.textContent = item.description || 'Описание этой работы пока не добавлено.';
+      dialogDetails.replaceChildren();
+      [['Материалы', item.materials], ['Сроки', item.timeline || item.productionTime || item.duration], ['Стоимость', item.price || item.cost]].forEach(([label, value]) => {
+        if (value !== undefined && value !== null && String(value).trim()) { const detail = make('div', 'product-detail'); detail.append(make('span', '', label), make('strong', '', value)); dialogDetails.append(detail); }
+      });
+      const contact = data.contact || base.contact;
+      dialogContact.textContent = 'Заказать похожий образ';
+      if (contact.telegram && /^https?:\/\//i.test(contact.telegram)) { dialogContact.href = contact.telegram; dialogContact.target = '_blank'; dialogContact.rel = 'noopener noreferrer'; }
+      else if (contact.email) { dialogContact.href = `mailto:${contact.email}?subject=${encodeURIComponent(`Обсудить пошив: ${item.title || 'похожий образ'}`)}`; dialogContact.removeAttribute('target'); }
+      else { dialogContact.href = '#contacts'; dialogContact.removeAttribute('target'); }
+      galleryIndex = 0; renderGalleryThumbs(); showGalleryImage(0); imageDialog.showModal();
     });
     document.querySelectorAll('.dialog-close').forEach(button => button.addEventListener('click', () => button.closest('dialog').close())); imageDialog.addEventListener('click', e => { if (e.target === imageDialog) imageDialog.close(); }); imageDialog.addEventListener('close', () => { productVideo.pause(); productVideo.removeAttribute('src'); productVideo.load(); productVideo.hidden = true; dialogImage.hidden = false; });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { nav.classList.remove('is-open'); document.body.classList.remove('menu-open'); } });
@@ -251,27 +286,54 @@ if (document.querySelector('#loginForm')) {
       directions.forEach(item => { const el = document.createElement('article'); el.className = 'item'; const img = document.createElement('img'); img.className = 'thumb'; img.alt = ''; if (item.coverImage) img.src = item.coverImage; const body = document.createElement('div'); body.innerHTML = `<h3>${esc(item.title)}</h3><div class="status">${item.published ? 'Опубликовано' : 'Черновик'} · порядок ${Number(item.sortOrder) || 0}</div>`; const actions = document.createElement('div'); actions.className = 'item-actions'; actions.innerHTML = `<button class="btn ghost" data-dir-edit="${esc(item.id)}">Изменить</button><button class="btn secondary" data-dir-toggle="${esc(item.id)}">${item.published ? 'Снять' : 'Опубликовать'}</button><button class="btn danger" data-dir-delete="${esc(item.id)}">Удалить</button>`; el.append(img, body, actions); root.append(el); });
     }
     $('#portfolioFilter').addEventListener('change', renderPortfolio);
-    const backdrop = $('#editorBackdrop'), itemForm = $('#itemForm');
-    function renderEditorPreview() { const root = $('#itemPreview'); root.replaceChildren(); const urls = [itemForm.elements.coverImage.value, ...itemForm.elements.gallery.value.split(/\r?\n/)].map(url => url.trim()).filter(Boolean); urls.forEach(url => { const img = document.createElement('img'); img.src = url; img.alt = 'Предпросмотр фотографии'; root.append(img); }); const videoUrl = itemForm.elements.videoUrl.value.trim(); if (videoUrl) { const video = document.createElement('video'); video.controls = true; video.preload = 'metadata'; video.src = videoUrl; root.append(video); } }
+         const backdrop = $('#editorBackdrop'), itemForm = $('#itemForm');
+     let editorPhotos = [];
+     function renderEditorPreview() {
+       const root = $('#itemPreview');
+       root.replaceChildren();
+       editorPhotos.forEach((url, index) => {
+         const tile = document.createElement('div'); tile.className = `photo-tile${index === 0 ? ' is-main' : ''}`;
+         const img = document.createElement('img'); img.src = url; img.alt = index === 0 ? 'Главное фото работы' : `Фото работы ${index + 1}`; img.loading = 'lazy';
+         const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'photo-remove'; remove.dataset.photoAction = 'remove'; remove.dataset.photoIndex = index; remove.setAttribute('aria-label', `Удалить фото ${index + 1}`); remove.textContent = '×';
+         const main = document.createElement('button'); main.type = 'button'; main.className = index === 0 ? 'photo-main-badge' : 'photo-set-main'; main.dataset.photoAction = 'main'; main.dataset.photoIndex = index; main.textContent = index === 0 ? 'Главное' : 'Сделать главным';
+         tile.append(img, remove, main); root.append(tile);
+       });
+       if (!editorPhotos.length) root.innerHTML = '<p class="photo-gallery-empty">Добавьте фотографии — они появятся здесь.</p>';
+     } 
+     $('#itemPreview').addEventListener('click', event => {
+       const button = event.target.closest('[data-photo-action]'); if (!button) return;
+       const index = Number(button.dataset.photoIndex); if (!Number.isInteger(index) || index < 0 || index >= editorPhotos.length) return;
+       if (button.dataset.photoAction === 'remove') editorPhotos.splice(index, 1);
+       else if (button.dataset.photoAction === 'main' && index > 0) editorPhotos.unshift(editorPhotos.splice(index, 1)[0]);
+       renderEditorPreview();
+     });
+     $('#addPhotoUrl').addEventListener('click', () => {
+       const field = $('#photoUrlInput'), url = field.value.trim();
+       if (!/^https?:\/\//i.test(url)) { showToast('Введите прямую ссылку на фото, начинающуюся с https://'); field.focus(); return; }
+       if (editorPhotos.length >= 5) { showToast('Можно добавить не больше 5 фотографий.'); return; }
+       if (!editorPhotos.includes(url)) editorPhotos.push(url);
+       field.value = ''; renderEditorPreview();
+     });
+     $('#photoUrlInput').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); $('#addPhotoUrl').click(); } });
+     
     $('#portfolioList').addEventListener('click', async event => { const button = event.target.closest('button'); if (!button) return; const item = portfolio.find(x => x.id === (button.dataset.edit || button.dataset.toggle || button.dataset.delete)); if (!item) return; if (button.dataset.edit) { openEditor('portfolio', item); return; } if (button.dataset.delete) { if (!confirm(`Удалить «${item.title}»?`)) return; try { await dbApi().deleteDoc(dbApi().doc(services.db, 'portfolio', item.id)); showToast('Работа удалена'); } catch (error) { showToast(errorText(error)); } return; } try { await dbApi().updateDoc(dbApi().doc(services.db, 'portfolio', item.id), { published: !item.published, updatedAt: dbApi().serverTimestamp() }); showToast(item.published ? 'Снято с публикации' : 'Опубликовано'); } catch (error) { showToast(errorText(error)); } });
     $('#directionsList').addEventListener('click', async event => { const button = event.target.closest('button'); if (!button) return; const item = directions.find(x => x.id === (button.dataset.dirEdit || button.dataset.dirToggle || button.dataset.dirDelete)); if (!item) return; if (button.dataset.dirEdit) { openEditor('directions', item); return; } try { if (button.dataset.dirDelete) { if (!confirm(`Удалить направление «${item.title}»?`)) return; await dbApi().deleteDoc(dbApi().doc(services.db, 'directions', item.id)); showToast('Направление удалено'); } else { await dbApi().updateDoc(dbApi().doc(services.db, 'directions', item.id), { published: !item.published, updatedAt: dbApi().serverTimestamp() }); showToast('Статус публикации обновлён'); } } catch (error) { showToast(errorText(error)); } });
-    itemForm.addEventListener('input', renderEditorPreview); itemForm.elements.coverImage.addEventListener('change', renderEditorPreview);
-    function openEditor(kind, item = {}) { currentKind = kind; itemForm.reset(); itemForm.elements.kind.value = kind; itemForm.elements.id.value = item.id || ''; itemForm.elements.title.value = item.title || ''; itemForm.elements.category.value = item.category || 'Художественная гимнастика'; itemForm.elements.description.value = item.description || ''; itemForm.elements.coverImage.value = item.coverImage || ''; itemForm.elements.gallery.value = (item.gallery || []).join('\n'); itemForm.elements.videoUrl.value = item.videoUrl || ''; itemForm.elements.sortOrder.value = item.sortOrder ?? 0; itemForm.elements.createdLabel.value = item.createdLabel || '';       itemForm.elements.published.checked = item.published !== false; itemForm.elements.featured.checked = item.featured !== false; $('#portfolioVideoField').hidden = kind !== 'portfolio'; $('#editorTitle').textContent = kind === 'portfolio' ? 'Работа портфолио' : 'Направление'; renderEditorPreview(); backdrop.classList.remove('hidden'); }
+         function openEditor(kind, item = {}) { currentKind = kind; itemForm.reset(); editorPhotos = []; itemForm.elements.kind.value = kind; itemForm.elements.id.value = item.id || ''; itemForm.elements.title.value = item.title || ''; itemForm.elements.category.value = item.category || 'Художественная гимнастика'; itemForm.elements.description.value = item.description || ''; const mainPhoto = item.mainImage || item.coverUrl || item.coverImage || item.imageUrl || item.image || ''; const storedPhotos = Array.isArray(item.images) ? item.images : (Array.isArray(item.gallery) ? item.gallery : []); editorPhotos = [...new Set([mainPhoto, ...storedPhotos].filter(value => typeof value === 'string' && value.trim()))].slice(0, 5); itemForm.elements.videoUrl.value = item.videoUrl || ''; itemForm.elements.sortOrder.value = item.sortOrder ?? 0; itemForm.elements.createdLabel.value = item.createdLabel || ''; itemForm.elements.published.checked = item.published !== false; itemForm.elements.featured.checked = item.featured !== false; $('#photoUrlInput').value = ''; $('#portfolioVideoField').hidden = kind !== 'portfolio'; $('#editorTitle').textContent = kind === 'portfolio' ? 'Работа портфолио' : 'Направление'; renderEditorPreview(); backdrop.classList.remove('hidden'); }
     $('#addPortfolio').addEventListener('click', () => openEditor('portfolio')); $('#addDirection').addEventListener('click', () => openEditor('directions')); $('#closeEditor').addEventListener('click', () => backdrop.classList.add('hidden')); $('#cancelEditor').addEventListener('click', () => backdrop.classList.add('hidden')); backdrop.addEventListener('click', event => { if (event.target === backdrop) backdrop.classList.add('hidden'); });
-    itemForm.addEventListener('submit', async event => { event.preventDefault(); const submit = $('#saveItem'); submit.disabled = true; const f = dbApi(), id = itemForm.elements.id.value || f.doc(f.collection(services.db, 'portfolio')).id; const old = (currentKind === 'portfolio' ? portfolio : directions).find(item => item.id === id); try { const data = { title: itemForm.elements.title.value.trim(), category: itemForm.elements.category.value, description: itemForm.elements.description.value.trim(), coverImage: itemForm.elements.coverImage.value.trim(), gallery: itemForm.elements.gallery.value.split('\n').map(s => s.trim()).filter(Boolean), videoUrl: itemForm.elements.videoUrl.value.trim(), createdLabel: itemForm.elements.createdLabel.value || '', sortOrder: Number(itemForm.elements.sortOrder.value) || 0, published: itemForm.elements.published.checked, featured: itemForm.elements.featured.checked, createdAt: old?.createdAt || f.serverTimestamp() }; await f.setDoc(f.doc(services.db, currentKind, id), { ...data, updatedAt: f.serverTimestamp() }, { merge: true }); backdrop.classList.add('hidden'); showToast('Запись сохранена'); } catch (error) { showToast(errorText(error)); } finally { submit.disabled = false; } });
+         itemForm.addEventListener('submit', async event => { event.preventDefault(); const submit = $('#saveItem'); submit.disabled = true; const f = dbApi(), id = itemForm.elements.id.value || f.doc(f.collection(services.db, 'portfolio')).id; const old = (currentKind === 'portfolio' ? portfolio : directions).find(item => item.id === id); try { const photos = editorPhotos.slice(0, 5); const cover = photos[0] || ''; const data = { title: itemForm.elements.title.value.trim(), category: itemForm.elements.category.value, description: itemForm.elements.description.value.trim(), mainImage: cover, coverUrl: cover, coverImage: cover, images: photos, gallery: photos.slice(1), videoUrl: itemForm.elements.videoUrl.value.trim(), createdLabel: itemForm.elements.createdLabel.value || '', sortOrder: Number(itemForm.elements.sortOrder.value) || 0, published: itemForm.elements.published.checked, featured: itemForm.elements.featured.checked, createdAt: old?.createdAt || f.serverTimestamp() }; await f.setDoc(f.doc(services.db, currentKind, id), { ...data, updatedAt: f.serverTimestamp() }, { merge: true }); backdrop.classList.add('hidden'); showToast('Запись сохранена'); } catch (error) { showToast(errorText(error)); } finally { submit.disabled = false; } });
 
     // ===== Админка: кадрирование и загрузка изображений =====
     const cropBackdrop = $('#cropperBackdrop'), cropImage = $('#cropperImage'), applyCropButton = $('#applyCrop'), skipCropButton = $('#skipCrop'); let activeCropper = null, cropQueue = [], cropDestination = '', cropObjectUrl = '', cropTotal = 0, cropIndex = 0;
     function closeCropper() { if (activeCropper) { activeCropper.destroy(); activeCropper = null; } if (cropObjectUrl) { URL.revokeObjectURL(cropObjectUrl); cropObjectUrl = ''; } cropBackdrop.classList.add('hidden'); applyCropButton.disabled = false; }
-    function openNextCrop() { if (!cropQueue.length) { closeCropper(); return; } const file = cropQueue.shift(); cropIndex += 1; $('#cropperTitle').textContent = `Кадрирование фото • ${cropIndex} из ${cropTotal}`; cropObjectUrl = URL.createObjectURL(file); cropImage.onload = () => { activeCropper = new window.Cropper(cropImage, { aspectRatio: NaN, viewMode: 1, autoCropArea: .85, guides: true, center: true, background: false, movable: true, zoomable: true, scalable: false, responsive: true, rotatable: false }); }; cropImage.onerror = () => { showToast(`Не удалось открыть изображение: ${file.name}`); URL.revokeObjectURL(cropObjectUrl); cropObjectUrl = ''; openNextCrop(); }; cropImage.src = cropObjectUrl; cropBackdrop.classList.remove('hidden'); }
+    function openNextCrop() { if (!cropQueue.length) { closeCropper(); return; } const file = cropQueue.shift(); cropIndex += 1; $('#cropperTitle').textContent = `Кадрирование фото • ${cropIndex} из ${cropTotal}`; cropObjectUrl = URL.createObjectURL(file); cropImage.onload = () => { activeCropper = new window.Cropper(cropImage, { aspectRatio: cropDestination === 'homepage' ? 0.85 : NaN, viewMode: 1, autoCropArea: .85, guides: true, center: true, background: false, movable: true, zoomable: true, scalable: false, responsive: true, rotatable: false, ready() { if (cropDestination === 'homepage') cropImage.parentElement?.querySelector('.cropper-crop-box')?.classList.add('homepage-arch'); } }); }; cropImage.onerror = () => { showToast(`Не удалось открыть изображение: ${file.name}`); URL.revokeObjectURL(cropObjectUrl); cropObjectUrl = ''; openNextCrop(); }; cropImage.src = cropObjectUrl; cropBackdrop.classList.remove('hidden'); }
     function startCrop(files, destination) { const valid = [...files].filter(file => file.type.startsWith('image/')); if (!valid.length) { showToast('Выберите файл изображения.'); return; } if (valid.some(file => file.size > 20 * 1024 * 1024)) { showToast('Размер изображения не должен превышать 20 МБ.'); return; } cropDestination = destination; cropQueue = valid; cropTotal = valid.length; cropIndex = 0; openNextCrop(); }
     function canvasToCompactJpeg(source) { const maxBytes = 110 * 1024; let width = source.width, height = source.height; for (let attempt = 0; attempt < 16; attempt++) { const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(width)); canvas.height = Math.max(1, Math.round(height)); const context = canvas.getContext('2d', { alpha: false }); context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); context.drawImage(source, 0, 0, canvas.width, canvas.height); const jpeg = canvas.toDataURL('image/jpeg', .78); if ((jpeg.length - jpeg.indexOf(',') - 1) * .75 <= maxBytes) return jpeg; if (Math.max(width, height) <= 80) break; const factor = Math.min(.82, Math.sqrt(maxBytes / ((jpeg.length - jpeg.indexOf(',') - 1) * .75)) * .9); width *= factor; height *= factor; } throw new Error('Не удалось сжать изображение до безопасного размера для Firestore.'); }
-         function applyCroppedImage(jpeg) { if (cropDestination === 'homepage') $('#homepageImageUrl').value = jpeg; else if (cropDestination === 'cover') itemForm.elements.coverImage.value = jpeg; else if (cropDestination === 'gallery') { const existing = itemForm.elements.gallery.value.trim(); itemForm.elements.gallery.value = [existing, jpeg].filter(Boolean).join('\n'); renderEditorPreview(); } }
-    function finishCurrentCrop(source) { const jpeg = canvasToCompactJpeg(source); applyCroppedImage(jpeg); if (cropDestination === 'cover') renderEditorPreview(); showToast('Фото сжато и готово к сохранению.'); closeCropper(); openNextCrop(); }
+                   function applyCroppedImage(jpeg) { if (cropDestination === 'homepage') $('#homepageImageUrl').value = jpeg; else if (cropDestination === 'portfolioPhotos' && editorPhotos.length < 5) { editorPhotos.push(jpeg); renderEditorPreview(); } }
+     function finishCurrentCrop(source) { const jpeg = canvasToCompactJpeg(source); applyCroppedImage(jpeg); showToast('Фото сжато и добавлено в галерею.'); closeCropper(); openNextCrop(); }
     applyCropButton.addEventListener('click', () => { if (!activeCropper) return; applyCropButton.disabled = true; skipCropButton.disabled = true; try { const cropped = activeCropper.getCroppedCanvas({ maxWidth: 1000, maxHeight: 1000, imageSmoothingEnabled: true, imageSmoothingQuality: 'high' }); if (!cropped) throw new Error('Не удалось получить область кадрирования.'); finishCurrentCrop(cropped); } catch (error) { applyCropButton.disabled = false; skipCropButton.disabled = false; showToast(errorText(error)); } });
     skipCropButton.addEventListener('click', () => { if (!activeCropper) return; applyCropButton.disabled = true; skipCropButton.disabled = true; try { const scale = Math.min(1, 1000 / Math.max(cropImage.naturalWidth, cropImage.naturalHeight)); const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(cropImage.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(cropImage.naturalHeight * scale)); const context = canvas.getContext('2d', { alpha: false }); if (!context) throw new Error('Не удалось обработать изображение.'); context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); context.drawImage(cropImage, 0, 0, canvas.width, canvas.height); finishCurrentCrop(canvas); } catch (error) { applyCropButton.disabled = false; skipCropButton.disabled = false; showToast(errorText(error)); } });
     $$('#cancelCrop,#cancelCropButton').forEach(button => button.addEventListener('click', () => { cropQueue = []; closeCropper(); })); cropBackdrop.addEventListener('click', event => { if (event.target === cropBackdrop) { cropQueue = []; closeCropper(); } });
-         $('#heroUpload').addEventListener('change', event => { if (event.target.files?.length) startCrop(event.target.files, 'homepage'); event.target.value = ''; }); $('#coverUpload').addEventListener('change', event => { if (event.target.files?.length) startCrop(event.target.files, 'cover'); event.target.value = ''; }); $('#galleryUpload').addEventListener('change', event => { if (event.target.files?.length) startCrop([...event.target.files].slice(0, 5), 'gallery'); event.target.value = ''; });
+                   $('#heroUpload').addEventListener('change', event => { if (event.target.files?.length) startCrop(event.target.files, 'homepage'); event.target.value = ''; }); $('#galleryUpload').addEventListener('change', event => { if (event.target.files?.length) { const remaining = Math.max(0, 5 - editorPhotos.length); if (!remaining) showToast('В галерее уже есть 5 фотографий.'); else { if (event.target.files.length > remaining) showToast(`Можно добавить ещё ${remaining} фото.`); startCrop([...event.target.files].slice(0, remaining), 'portfolioPhotos'); } } event.target.value = ''; });
 
     // ===== Админка: главная, контакты, дизайн и настройки =====
     const fill = (form, data) => { if (!form || !data) return; Object.entries(data).forEach(([key, value]) => { const field = form.elements[key]; if (field && value !== undefined && typeof value !== 'object') field.value = value; }); };
