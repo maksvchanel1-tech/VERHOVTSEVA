@@ -154,14 +154,11 @@
         applied.set(cropper, mode);
 
         cropBox.classList.remove('direction-card-crop', 'homepage-arch', 'homepage-text-safe');
+        cropper.setAspectRatio(NaN);
         if (mode === 'direction') {
-          cropper.setAspectRatio(3.2);
           cropBox.classList.add('direction-card-crop');
         } else if (mode === 'homepage') {
-          cropper.setAspectRatio(16 / 9);
           cropBox.classList.add('homepage-text-safe');
-        } else {
-          cropper.setAspectRatio(NaN);
         }
       }
 
