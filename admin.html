@@ -108,6 +108,33 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
   <style>
     .admin-page .cropper-modal .cropper-crop-box.direction-card-crop { border-radius: 20px; }
+    .admin-page .cropper-modal .cropper-crop-box.homepage-text-safe { overflow: visible; }
+    .admin-page .cropper-modal .cropper-crop-box.homepage-text-safe::before {
+      content: "";
+      position: absolute;
+      z-index: 5;
+      top: 0;
+      bottom: 0;
+      left: 33.333%;
+      border-left: 2px dashed rgba(255,255,255,.9);
+      box-shadow: 1px 0 rgba(45,31,52,.32);
+      pointer-events: none;
+    }
+    .admin-page .cropper-modal .cropper-crop-box.homepage-text-safe::after {
+      content: "Зона текста слева — располагайте модель правее";
+      position: absolute;
+      z-index: 5;
+      top: 8px;
+      left: 8px;
+      width: 31%;
+      padding: 6px 8px;
+      border-radius: 5px;
+      background: rgba(35,25,40,.48);
+      color: #fff;
+      font: 600 11px/1.35 Manrope, Arial, sans-serif;
+      text-align: center;
+      pointer-events: none;
+    }
   </style>
   <script>
     (() => {
@@ -126,12 +153,13 @@
         if (applied.get(cropper) === mode) return;
         applied.set(cropper, mode);
 
-        cropBox.classList.remove('direction-card-crop', 'homepage-arch');
+        cropBox.classList.remove('direction-card-crop', 'homepage-arch', 'homepage-text-safe');
         if (mode === 'direction') {
           cropper.setAspectRatio(3.2);
           cropBox.classList.add('direction-card-crop');
         } else if (mode === 'homepage') {
           cropper.setAspectRatio(16 / 9);
+          cropBox.classList.add('homepage-text-safe');
         } else {
           cropper.setAspectRatio(NaN);
         }
