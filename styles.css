@@ -89,7 +89,7 @@ h1 em, h2 em { font-weight: 400; color: var(--accent); }
 .portfolio-card::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgb(25 17 28 / 56%)); }
 .portfolio-open { position: absolute; z-index: 1; right: 12px; top: 10px; width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / 60%); color: white; border-radius: 50%; font-size: 12px; opacity: 0; transform: translateY(3px); transition: .25s; }
 .portfolio-video-badge { position: absolute; z-index: 2; top: 12px; left: 12px; padding: 5px 9px; border: 1px solid rgb(255 255 255 / 55%); border-radius: 30px; color: white; background: rgb(47 35 52 / 65%); font-size: 9px; letter-spacing: .04em; backdrop-filter: blur(5px); }
-.product-dialog-video { display: block; width: min(100% - 32px, 720px); max-height: 55vh; margin: 0 auto 8px; background: #100d12; }
+.product-dialog-video { display: block; width: 100%; max-height: 78vh; background: #100d12; object-fit: contain; }
 .product-dialog-video[hidden] { display: none; }
 .portfolio-card:hover .portfolio-open, .portfolio-card:focus-visible .portfolio-open { opacity: 1; transform: none; }
 .motion-section { background: var(--section); overflow: hidden; }
@@ -140,7 +140,9 @@ h1 em, h2 em { font-weight: 400; color: var(--accent); }
 .image-dialog, .video-dialog { width: min(920px, calc(100% - 36px)); max-width: none; max-height: 90vh; padding: 0; overflow: visible; border: 0; border-radius: 8px; background: #201a23; color: white; box-shadow: 0 24px 90px rgb(25 14 29 / 35%); }
 .image-dialog::backdrop, .video-dialog::backdrop { background: rgb(31 23 34 / 78%); backdrop-filter: blur(5px); }
 .image-dialog[open], .video-dialog[open] { animation: dialog-in .22s ease-out both; }
+.gallery-stage { min-height: 180px; position: relative; display: grid; place-items: center; overflow: hidden; touch-action: pan-y; }
 .dialog-image { max-height: 78vh; width: 100%; object-fit: contain; }
+.gallery-stage > [hidden] { display: none !important; }
 .dialog-caption { margin: 0; padding: 13px 20px 16px; color: #eee6f0; font-family: var(--display-font); font-size: 20px; }
 .dialog-close { position: absolute; z-index: 2; top: 10px; right: 10px; width: 36px; height: 36px; border: 1px solid rgb(255 255 255 / 60%); border-radius: 50%; color: white; background: rgb(29 22 32 / 65%); font-size: 25px; line-height: 1; cursor: pointer; }
 .video-dialog { width: min(900px, calc(100% - 36px)); padding: 0; }
@@ -248,6 +250,8 @@ html, body { max-width: 100%; overflow-x: clip; }
 .link-guide-title { margin:0; color:var(--heading); font:500 22px/1.1 'Cormorant Garamond',serif; }
 .link-guide-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; }
 .link-guide-actions .btn { width:100%; min-height:42px; text-align:left; }
+.video-guide-actions { grid-template-columns:1fr; }
+.video-guide-actions .btn { background:var(--lavender); border-color:var(--lavender); color:var(--dark); }
 #itemPreview { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
 #itemPreview img { width:92px; height:92px; object-fit:cover; border-radius:9px; background:var(--soft); }
 #itemPreview video { width:min(100%,420px); max-height:240px; border-radius:10px; background:#211a24; }
@@ -260,8 +264,48 @@ html, body { max-width: 100%; overflow-x: clip; }
 .cropper-help { margin:0 0 12px; color:var(--muted); font-size:12px; }
 .cropper-modal .actions { justify-content:flex-end; }
 #contactSocials a { border-bottom:1px solid #bba9c4; }
+.video-field-note { margin:0; color:var(--muted); font-size:12px; line-height:1.5; }
+.cropper-modal { width:min(860px,100%); }
+.cropper-modal .modal-head { margin-bottom:10px; }
+.cropper-stage { height:min(60vh,560px); min-height:220px; max-height:60vh; overflow:hidden; background:#7a7a7a; border-radius:10px; }
+.cropper-stage img { display:block; max-width:100%; max-height:60vh; }
+.cropper-stage .cropper-container { max-width:100%; max-height:60vh; }
+.cropper-actions { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:17px; }
+.cropper-actions .btn { min-height:50px; font-size:14px; }
+.cropper-modal .cropper-point { width:12px; height:12px; background:#1689ff; opacity:1; }
+.cropper-modal .cropper-line { background:#1689ff; opacity:.9; }
+.cropper-modal .cropper-view-box { outline:2px solid #1689ff; }
+.cropper-modal .cropper-dashed { border-color:#fff; }
 .gallery-control { position:absolute; z-index:3; top:50%; transform:translateY(-50%); width:40px; height:44px; border:1px solid #fff9; border-radius:30px; color:#fff; background:#241b2b9c; font-size:24px; }
 .gallery-control.prev { left:12px; }
 .gallery-control.next { right:12px; }
-@media(max-width:760px) { .layout { grid-template-columns:1fr; padding:12px 14px 36px; gap:12px; } .side-nav { position:static; display:flex; overflow-x:auto; gap:4px; padding-bottom:5px; } .tab { white-space:nowrap; padding:10px; } .panel { padding:17px; } .app-header { padding:11px 15px; } .userline { max-width:44vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .grid { grid-template-columns:1fr; } .field.span { grid-column:auto; } .panel-heading { align-items:flex-start; flex-direction:column; } .page-title { font-size:32px; } .item { grid-template-columns:62px minmax(0,1fr); } .thumb { width:62px; height:70px; } .item-actions { grid-column:1/-1; } .maintenance-row { align-items:flex-start; } .modal { padding:17px; } }
+@media(max-width:760px) { .cropper-stage { height:min(55vh,460px); min-height:200px; max-height:55vh; } .cropper-stage img { max-height:55vh; } .cropper-actions { gap:8px; } .cropper-actions .btn { padding-inline:8px; } .layout { grid-template-columns:1fr; padding:12px 14px 36px; gap:12px; } .side-nav { position:static; display:flex; overflow-x:auto; gap:4px; padding-bottom:5px; } .tab { white-space:nowrap; padding:10px; } .panel { padding:17px; } .app-header { padding:11px 15px; } .userline { max-width:44vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .grid { grid-template-columns:1fr; } .field.span { grid-column:auto; } .panel-heading { align-items:flex-start; flex-direction:column; } .page-title { font-size:32px; } .item { grid-template-columns:62px minmax(0,1fr); } .thumb { width:62px; height:70px; } .item-actions { grid-column:1/-1; } .maintenance-row { align-items:flex-start; } .modal { padding:17px; } }
 @media(max-width:390px) { .admin-page .brand { font-size:20px; } .item h3 { font-size:20px; } .btn { padding-inline:10px; font-size:12px; } }
+
+/* Упрощённая панель: пояснения к полям, навигация и удобные действия на телефоне */
+.admin-page .side-nav { grid-template-columns:1fr; }
+.admin-page .tab { min-height:46px; font-weight:700; }
+.admin-page .panel-heading .subtle { margin:7px 0 0; max-width:700px; }
+.admin-page .field-help { display:block; color:var(--muted); font-size:11px; line-height:1.45; }
+.admin-page .form-section-title { margin:0 0 16px; color:var(--heading); font:500 25px/1.15 'Cormorant Garamond',serif; }
+.admin-page .filter-field { max-width:420px; }
+.admin-page .admin-connection-status { margin:18px 0 0; }
+.admin-page .panel-heading > div { min-width:0; }
+.admin-page .panel-heading .btn { flex-shrink:0; }
+.admin-page .field input[type="file"] { padding:8px; }
+.admin-page #designPreview { min-height:80px; display:grid; place-items:center; text-align:center; font-size:17px; }
+.admin-page .maintenance-row strong { line-height:1.45; }
+.admin-page .login .status { color:#b42332; }
+@media(max-width:760px) {
+  .admin-page .layout { width:100%; }
+  .admin-page .side-nav { position:sticky; top:67px; z-index:4; display:flex; width:100%; overflow-x:auto; overscroll-behavior-inline:contain; padding:7px; border:1px solid var(--line); border-radius:12px; background:#fff; scrollbar-width:thin; }
+  .admin-page .tab { flex:0 0 auto; min-height:46px; padding:10px 13px; text-align:center; }
+  .admin-page .panel-heading { flex-direction:column; }
+  .admin-page .panel-heading > .btn { width:100%; min-height:48px; }
+  .admin-page .panel { padding:17px; }
+  .admin-page .btn { min-height:46px; }
+  .admin-page .item-actions .btn { min-height:44px; }
+  .admin-page .actions { display:grid; grid-template-columns:1fr 1fr; }
+  .admin-page .field input,.admin-page .field textarea,.admin-page .field select { min-height:48px; }
+  .admin-page .maintenance-row { align-items:center; }
+}
