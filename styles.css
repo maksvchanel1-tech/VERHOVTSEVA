@@ -130,6 +130,18 @@ h1 em, h2 em { font-weight: 400; color: var(--accent); }
 .footer-brand { color: white; font-size: 21px; white-space: nowrap; }
 .footer-divider { width: 1px; height: 25px; background: rgb(255 255 255 / 38%); }
 .footer-caption { color: rgb(255 255 255 / 72%); font-size: 10px; }
+.portfolio-filter-wrap { display:flex; align-items:center; justify-content:flex-end; gap:9px; margin:0 0 12px; color:var(--muted); font-size:10px; }
+.portfolio-filter-wrap select { max-width:220px; min-height:34px; padding:5px 28px 5px 10px; border:1px solid #e4d9e7; border-radius:6px; background:#fff; color:var(--dark); font:inherit; }
+.portfolio-card[hidden] { display:none; }
+.footer-socials,.footer-documents { display:flex; align-items:center; gap:12px; }
+.footer-socials a,.footer-documents button { color:rgb(255 255 255 / 78%); font:inherit; font-size:9px; }
+.footer-documents button { padding:0; border:0; background:none; cursor:pointer; }
+.footer-socials a:hover,.footer-documents button:hover { color:#fff; }
+.document-dialog { position:relative; width:min(520px,calc(100% - 32px)); max-height:85vh; padding:32px; border:0; border-radius:16px; background:#fff; color:var(--ink); box-shadow:0 24px 90px rgb(25 14 29 / 35%); }
+.document-dialog::backdrop { background:rgb(31 23 34 / 68%); backdrop-filter:blur(5px); }
+.document-dialog h2 { margin:0 42px 16px 0; font:500 32px/1.05 var(--display-font); color:var(--heading); }
+.document-dialog p { margin:0; color:var(--muted); font-size:13px; line-height:1.8; }
+.document-dialog .dialog-close { color:var(--dark); border-color:#e7dfea; background:#fff; }
 .footer-ornament { display: flex; align-items: center; gap: 9px; margin-left: auto; color: #d7c2df; font-size: 10px; }
 .footer-ornament span { width: 45px; height: 1px; background: rgb(255 255 255 / 31%); }
 .back-top { width: 30px; height: 30px; display: grid; place-items: center; margin-left: 22px; border: 1px solid rgb(255 255 255 / 30%); border-radius: 50%; color: white; font-size: 15px; transition: background .2s; }
@@ -157,6 +169,13 @@ h1 em, h2 em { font-weight: 400; color: var(--accent); }
 @media (min-width: 1450px) { .hero { min-height: 690px; } .hero-visual { height: 590px; } }
 @media (max-width: 1024px) { .section-shell, .header-inner { width: calc(100% - 64px); } .hero { min-height: 565px; gap: 25px; grid-template-columns: .9fr 1.1fr; } .hero-visual { height: 490px; margin-right: -2vw; } .hero h1 { font-size: clamp(45px, 6vw, 64px); } .work-section { gap: 38px; grid-template-columns: .9fr 1.1fr; } .portfolio-grid { grid-template-rows: 155px 155px; } .motion-inner { gap: 45px; } .closing-section { gap: 38px; grid-template-columns: 1.08fr .92fr; } .contact-card { padding: 31px 25px; } .contact-art { width: 155px; opacity: .55; } }
 @media (max-width: 767px) {
+  .portfolio-filter-wrap { justify-content:flex-start; }
+  .footer-inner { padding-block:16px; }
+  .footer-socials,.footer-documents { width:100%; justify-content:flex-start; flex-wrap:wrap; }
+  .footer-documents { gap:14px; }
+  .footer-socials a,.footer-documents button { font-size:9px; }
+  .document-dialog { padding:26px 22px; }
+
   :root { scroll-padding-top: 72px; } body { font-size: 13px; } .section-shell, .header-inner { width: calc(100% - 40px); } .site-header { height: 72px; } .brand-name { font-size: 22px; } .brand-caption { font-size: 7px; }
   .menu-toggle { display: flex; width: 40px; height: 40px; padding: 11px 8px; flex-direction: column; justify-content: center; gap: 6px; border: 0; background: transparent; cursor: pointer; } .menu-toggle span { width: 24px; height: 1px; background: var(--dark); transition: transform .2s; } .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(3.5px) rotate(45deg); } .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
   .site-nav { position: fixed; inset: 72px 0 0; height: calc(100dvh - 72px); padding: 34px 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 0; background: var(--page); opacity: 0; visibility: hidden; transform: translateY(-8px); transition: .25s; } .site-nav.is-open { opacity: 1; visibility: visible; transform: none; } .nav-link { height: auto; min-height: 54px; width: 100%; border-bottom: 1px solid #e8dfea; font-family: var(--display-font); font-size: 25px; } .nav-link::after { bottom: 8px; right: auto; width: 40px; }
