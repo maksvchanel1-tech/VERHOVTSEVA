@@ -143,11 +143,14 @@
     (() => {
       const filter = document.getElementById('portfolioCategoryFilter');
       const gallery = document.querySelector('[data-portfolio]');
+      const directionList = document.querySelector('[data-directions]');
       const socials = document.getElementById('footerSocials');
       const contactSocials = document.getElementById('contactSocials');
+      let publishedDirections = [];
       const selectedCategory = () => filter.value;
       function updateFilterOptions() {
-        const categories = [...new Set([...gallery.querySelectorAll('.portfolio-info > span:first-child')].map(node => node.textContent.trim()).filter(Boolean))];
+        const workCategories = [...gallery.querySelectorAll('.portfolio-info > span:first-child')].map(node => node.textContent.trim()).filter(Boolean);
+        const categories = [...new Set([...publishedDirections, ...workCategories])];
         const current = selectedCategory();
         filter.replaceChildren(new Option('Все направления', ''));
         categories.forEach(category => filter.add(new Option(category, category)));
@@ -162,7 +165,28 @@
         });
       }
       filter.addEventListener('change', applyFilter);
+      window.addEventListener('public-directions-updated', event => {
+        publishedDirections = [...new Set((event.detail || []).map(item => item.title?.trim()).filter(Boolean))];
+        updateFilterOptions();
+      });
+      directionList.addEventListener('click', event => {
+        const card = event.target.closest('.direction-card');
+        if (!card) return;
+        const title = card.querySelector('.direction-title')?.firstChild?.textContent.trim();
+        if (!title) return;
+        event.preventDefault();
+        if (![...filter.options].some(option => option.value === title)) {
+          publishedDirections = [...new Set([...publishedDirections, title])];
+          updateFilterOptions();
+        }
+        filter.value = title;
+        applyFilter();
+        document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
       new MutationObserver(updateFilterOptions).observe(gallery, { childList: true, subtree: true, characterData: true });
+      new MutationObserver(updateFilterOptions).observe(directionList, { childList: true, subtree: true, characterData: true });
+      updateFilterOptions();
+      
       function copySocials() {
         const source = document.getElementById('contactSocials');
         if (!source) return;
