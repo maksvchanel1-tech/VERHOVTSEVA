@@ -384,18 +384,14 @@ html, body { max-width: 100%; overflow-x: clip; }
   opacity: 1 !important;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
-.admin-page .cropper-modal .cropper-crop-box.homepage-arch::after {
-  content: '';
-  position: absolute;
-  z-index: 5;
-  inset: 0;
-  border: 2px dashed #ffffff;
-  border-radius: 999px 999px 24px 24px / 70% 70% 24px 24px;
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.25);
-  pointer-events: none;
-}
 
+
+/* Фото обложки направления: одна широкая миниатюра */
+.admin-page .direction-cover-field { padding:16px; border:1px solid var(--line); border-radius:14px; background:#fcfafc; }
+.admin-page .direction-cover-preview { min-height:0; }
+.admin-page .direction-cover-preview .photo-tile { flex-basis:160px; width:160px; height:85px; }
 @media(max-width:760px) {
+  .admin-page .direction-cover-preview .photo-tile { flex-basis:140px; width:140px; }
   .admin-page .layout { width:100%; }
   .admin-page .side-nav { position:sticky; top:67px; z-index:4; display:flex; width:100%; overflow-x:auto; overscroll-behavior-inline:contain; padding:7px; border:1px solid var(--line); border-radius:12px; background:#fff; scrollbar-width:thin; }
   .admin-page .tab { flex:0 0 auto; min-height:46px; padding:10px 13px; text-align:center; }
